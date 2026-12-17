@@ -1,0 +1,20 @@
+FISHING REIMAGINED v1.0.0 - NOTICES
+Reel In. Cash Out.   Created by LikesMod.
+
+Fishing Reimagined is an independent fan-made mod for single-player use. It is not made by, affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or the authors of VODKA or VISE. Game and product names belong to their owners. It needs a copy of the game you own and a working VODKA / VISE install, neither of which is included here.
+
+[The terms under which Fishing Reimagined itself may be shared or modified are chosen by its author, LikesMod, and are not stated in this package.]
+
+THIRD-PARTY SOFTWARE IN THIS PACKAGE
+
+1. VISE (MIT licence)
+   plugins\weight-tap.asi is compiled from source that includes parts of VISE's third_party code (NearHook / hook memory helpers), Copyright (c) 2026 letilav0, MIT licence. The full licence text is in licenses\VISE_LICENSE_MIT.txt and must stay with any copy of that plugin. VISE itself is not included; get it from https://github.com/letilav0/VISE/releases/latest
+
+2. Python runtime, Tcl/Tk and PyInstaller (inside the Windows programs)
+   FishingReimagined_Setup.exe (which also carries the whole mod package inside itself), tools\FishingReimagined_KeepHelper.exe, tools\keep_release_helper.exe and FishingReimagined_Installer.exe (when present) are Python programs packaged with PyInstaller (https://pyinstaller.org). Each .exe therefore contains the Python runtime (Python Software Foundation licence, https://docs.python.org/3/license.html), and the setup program also contains Tcl/Tk for its window (Tcl/Tk licence, https://www.tcl-lang.org/software/tcltk/license.html) and PyInstaller's bootloader (GPL-2.0-or-later with PyInstaller's exception that permits bundling it with programs under any licence; https://github.com/pyinstaller/pyinstaller/blob/develop/COPYING.txt). The programs' own source is included in this package: FishingReimagined_Setup.py, install.py and tools\keep_release_helper.py.
+
+3. Windows and the network
+   plugins\fr-keep-launcher.asi (optional) is a small plugin written for this mod. It is compiled with VISE's plugin SDK headers (vise.h, vise.hpp), Copyright (c) 2026 letilav0, MIT licence (licenses\VISE_LICENSE_MIT.txt). It starts the KEEP helper a few seconds after the game loads, only when you chose the helper at install time. It hooks nothing, reads no game memory and makes no network access; it calls standard Windows features only (CreateProcess to start the helper, BCrypt SHA-256 to check it, a named-mutex lookup so a second copy is never started). It is removed when you uninstall or install again without the helper.
+   The KEEP helper calls standard Windows features only (keyboard input, process list, a named mutex and event, a message box on a start-up error) and makes no network access. The setup / launcher program contacts GitHub (api.github.com and github.com release downloads, over HTTPS) only to check for and download updates of Fishing Reimagined from https://github.com/Likesmod/Fishing-Reimagined. It sends no account, token or personal data (only a User-Agent), can be switched off with --no-update-check, and never installs anything without the player's confirmation. It also uses Python's standard library (urllib, zipfile, hashlib) for this; no extra libraries were added.
+
+The licence texts of items 2 are not copied here; the links above are their official locations.

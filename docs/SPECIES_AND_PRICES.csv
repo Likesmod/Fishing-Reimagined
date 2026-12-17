@@ -1,0 +1,36 @@
+Game species index,Game model hash 64,Runtime low 32,Species,Mod base price,Mod rarity,Evidence
+0,0x5768F373FBEB1D09,0xFBEB1D09,Greater Amberjack,4500,Rare,Game script table; live catch not necessarily tested
+1,0x7F9C9A53448B095E,0x448B095E,Great Barracuda,5000,Very rare,Game script table; live catch not necessarily tested
+2,0x763AEC56FEF02612,0xFEF02612,Largemouth Bass,1100,Uncommon,Game script table; live catch not necessarily tested
+3,0x394D5729078711DB,0x078711DB,Rock Sea Bass,950,Common,Game script table; live catch not necessarily tested
+4,0x31A72D634EE06CFC,0x4EE06CFC,Striped Bass,1900,Uncommon,Game script table; live catch not necessarily tested
+5,0x7EFE132328B8A025,0x28B8A025,Bluegill,500,Common,Game script table; live catch not necessarily tested
+6,0x0B135E2D42816BCB,0x42816BCB,Candy Fish,3500,Rare,Game script table; live catch not necessarily tested
+7,0x7DB8AF74BA896E37,0xBA896E37,Channel Catfish,1400,Uncommon,Game script table; live catch not necessarily tested
+8,0xF2ECFE4F3DADC788,0x3DADC788,Lake Chubsucker,550,Common,Game script table; live catch not necessarily tested
+9,0x14DD6EE78894DBED,0x8894DBED,Cobia,4200,Rare,Game script table; live catch not necessarily tested
+10,0x590C4FEC573771A1,0x573771A1,Black Drum,1800,Uncommon,Game script table; live catch not necessarily tested
+11,0xA6DA38950FE0CD06,0x0FE0CD06,American Eel,1250,Uncommon,Game script table; live catch not necessarily tested
+12,0x3483B991545EB8C3,0x545EB8C3,Green Moray Eel,3000,Rare,Game script table; live catch not necessarily tested
+13,0xE07715A62483A78F,0x2483A78F,Spotted Moray Eel,2500,Rare,Game script table; live catch not necessarily tested
+14,0xB6E532E2CA5A44DB,0xCA5A44DB,Leonida Gar,2800,Rare,Game script table; live catch not necessarily tested
+15,0x6BF3296CA050F086,0xA050F086,Black Grouper,8000,Very rare,Game script table; live catch not necessarily tested
+16,0xB6A3DAC55A48CBAF,0x5A48CBAF,Tiger Grouper,9000,Very rare,Game script table; live catch not necessarily tested
+17,0x20A01E0A3DFB74DF,0x3DFB74DF,Bluestriped Grunt,650,Common,Game script table; live catch not necessarily tested
+18,0xD2EB9FFBE65A59E4,0xE65A59E4,Atlantic Thread Herring,500,Common,Game script table; live catch not necessarily tested
+19,0xF9E6D0D00315F95F,0x0315F95F,Hogfish,2200,Uncommon,Game script table; live catch not necessarily tested
+20,0x43593B465A4CAEE5,0x5A4CAEE5,Red Lionfish,2400,Uncommon,Game script table; live catch not necessarily tested
+21,0xC70D3751ADB2F360,0xADB2F360,Atlantic Spanish Mackerel,850,Common,Game script table; live catch not necessarily tested
+22,0x7443A70527844EB4,0x27844EB4,Mahi-Mahi,6000,Very rare,Game script table; live catch not necessarily tested
+23,0x55583DCC6F7F4F4D,0x6F7F4F4D,Stoplight Parrotfish,3000,Rare,Game script table; live catch not necessarily tested
+24,0x8D8BB9C60CC63D76,0x0CC63D76,Permit,3500,Rare,Game script table; live catch not necessarily tested
+25,0x04739EA95782A9C9,0x5782A9C9,Redfin Pickerel,900,Common,Game script table; live catch not necessarily tested
+26,0x4B600D7CC43F914B,0xC43F914B,Littlehead Porgy,700,Common,Game script table; live catch not necessarily tested
+27,0x9C2151090FF80B2A,0x0FF80B2A,Salt Fish,1800,Uncommon,Game script table; live catch not necessarily tested
+33,0x150551C453EA7AF1,0x53EA7AF1,Northern Red Snapper,2000,Uncommon,Game script table; live catch not necessarily tested
+34,0x16F688DD327AB1AF,0x327AB1AF,Yellowtail Snapper,1750,Uncommon,Game script table; live catch not necessarily tested
+35,0x8B19306E7F81E808,0x7F81E808,Common Snook,1500,Uncommon,Game script table; live catch not necessarily tested
+36,0xC141C11066A12B8F,0x66A12B8F,Atlantic Spadefish,600,Common,Game script table; live catch not necessarily tested
+37,0xA7CF530F0F0C474F,0x0F0C474F,Redbreast Sunfish,550,Common,Game script table; live catch not necessarily tested
+38,0x00A7CA802D95CF65,0x2D95CF65,Atlantic Tarpon,6500,Very rare,Game script table; live catch not necessarily tested
+39,0xE3B9AC6FEE19E020,0xEE19E020,Yellowfin Tuna,12500,Legendary,Game script table; live catch not necessarily tested

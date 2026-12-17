@@ -1,0 +1,42 @@
+LikesMod Source-Available Licence
+Fishing Reimagined
+
+Copyright (c) 2026 LikesMod. All rights reserved except as expressly granted below.
+
+1. Scope
+This licence applies only to original Fishing Reimagined material owned by LikesMod.
+It does not claim ownership of third-party code, game assets, trademarks, or other
+material owned by others.
+
+2. Permitted use
+LikesMod grants permission to view, download, and make copies of the source that
+are reasonably necessary to inspect, study, and evaluate its operation and security.
+LikesMod also grants permission to use unmodified official Fishing Reimagined releases
+for personal, non-commercial gameplay, subject to applicable third-party terms.
+These permissions are non-exclusive and royalty-free. Security review and responsible
+reporting of findings are welcome.
+
+3. Redistribution and other use
+Except as permitted by this licence, the GitHub Terms of Service, an applicable
+third-party licence, or applicable law, separate redistribution, resale, public
+distribution of modified versions, and rebranding of LikesMod's original material
+require prior permission from LikesMod. You may link to the official repository
+and releases. You may not represent LikesMod's original work as your own.
+Rights not expressly granted are reserved.
+
+4. GitHub and third-party rights
+This licence does not limit the viewing and forking permissions granted by the
+GitHub Terms of Service for public repositories. Third-party material retains its
+own licence, including the MIT-licensed VISE code and headers. Nothing here restricts
+rights granted by those licences. Retain their original notices and attribution.
+
+5. No warranty
+To the extent permitted by applicable law, this material is provided as is,
+without warranties or guarantees. Nothing in this licence excludes, restricts,
+or modifies rights or remedies that cannot lawfully be excluded.
+
+6. Permissions
+For permission beyond these terms, contact LikesMod via the official repository:
+https://github.com/Likesmod/Fishing-Reimagined
+
+This is a source-available licence, not an open-source licence.
