@@ -451,6 +451,7 @@ local function fill_sell(row, entries, base_total, total_n, label)
         total_label = "YOU RECEIVE",
         weight_text = weight_summary(entries),
         weight_known = weighed > 0,
+        unweighed = n - weighed,
         base_text = api.money(base_total),
         bonus_text = (weighed > 0 and bonus > 0) and ("+" .. api.money(bonus)) or "N/A",
         bonus_known = weighed > 0 and bonus > 0,

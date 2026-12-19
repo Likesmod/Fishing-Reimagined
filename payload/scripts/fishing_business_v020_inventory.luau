@@ -5,10 +5,10 @@
 -- Every optional setting lives in lib/fishing_business_settings.luau (documented, never required). The script's file name must never change: VISE stores the inventory by script name.
 -- Version history: CHANGELOG.txt. Development tools (test inventory, animation probe, input lab, trace keys) are not part of this build; they ship in the Developer Extras.
 local SETTINGS = (function()
-    local d = {prompt_anchor="position", kenton_radius=2.5, prompt_text="SELL FISH", pay_bucket="WALLET", card_width=350, card_top=108, card_right=40, card_seconds=4.2,
+    local d = {initial_price_mode="DEFAULT", prompt_anchor="position", kenton_radius=2.5, prompt_text="SELL FISH", pay_bucket="WALLET", card_width=350, card_top=108, card_right=40, card_seconds=4.2,
         controller_glyphs="AUTO", unidentified_controller_glyphs="PLAYSTATION", initial_input_device="AUTO",
         require_kenton=false, prompt_height=0.5, shop_x=-2009.0, shop_y=-5707.2, shop_z=2.2}
-    local enum = {prompt_anchor={position=1,entity=1}, pay_bucket={WALLET=1,BANK=1}, controller_glyphs={AUTO=1,PLAYSTATION=1,XBOX=1},
+    local enum = {initial_price_mode={DEFAULT=1,MARKET=1}, prompt_anchor={position=1,entity=1}, pay_bucket={WALLET=1,BANK=1}, controller_glyphs={AUTO=1,PLAYSTATION=1,XBOX=1},
         unidentified_controller_glyphs={PLAYSTATION=1,XBOX=1}, initial_input_device={AUTO=1,KEYBOARD=1,CONTROLLER=1}}
     local range = {kenton_radius={2,5}, card_width={240,400}, card_top={0,400}, card_right={0,200}, card_seconds={2,10}, prompt_height={0,3}, shop_x={-20000,20000}, shop_y={-20000,20000}, shop_z={-500,2000}}
     local notes = {}
@@ -69,7 +69,7 @@ local KEEP_PROMPT_DELAY_TICKS=120
 local ok_ig, IG = pcall(require, "input_glyphs")
 if not (ok_ig and type(IG)=="table" and type(IG.poll)=="function") then
     vise.log("[Fishing Reimagined] INPUT MODULE MISSING (scripts/lib/input_glyphs.luau): keyboard only, no controller or glyph support | "..tostring(IG))
-    local labels={drop="DEL",close="F11",select="UP/DN",fish="< >",keep="H",release="R"}
+    local labels={prices="P",drop="DEL",close="F11",select="UP/DN",fish="< >",keep="H",release="R"}
     IG={GAME_PAD_ACTIONS={},pad_now={},pad_edge={},
         configure=function() end,define=function() end,poll=function() return false,"none","" end,
         update=function() return "keyboard" end,keys_down=function() return false end,keyboard_grace=function() return 0 end,
@@ -88,6 +88,7 @@ if SETTINGS.initial_input_device=="AUTO" and type(vise.storage)=="table" and typ
         vise.log("[Fishing Reimagined v1.0.0] INPUT | starting device from last session: "..pref.device)
     end
 end
+IG.define("prices",{pad="X",key="P"})
 IG.define("keep",{pad="A",key="H"}); IG.define("release",{pad="B",key="R"}); IG.define("drop",{pad="Y",key="DEL"})
 IG.define("close",{pad="B",key="F11"}); IG.define("sell",{pad="A",key="ENTER"}); IG.define("pick",{pad="Y",key="TAB"}); IG.define("back",{pad="B",key="BKSP"}); IG.define("select",{pad="DPAD_UD",key="UP/DN"}); IG.define("fish",{pad="DPAD_LR",key="< >"})
 local GAME_PAD_ACTIONS=IG.GAME_PAD_ACTIONS
@@ -197,45 +198,46 @@ end
 local function named(m)
     return known[m] ~= nil or script_models[m] ~= nil or catalog[m] ~= nil
 end
--- Custom gameplay economy, not Rockstar prices or observed spawn rarity.
+-- price is the original game balance. cents_per_lb is the optional US dockside rate.
+-- See docs/PRICING.md for the source year, group rates and gameplay proxies.
 local economy = {
-    ["American Eel"] = {price=1250, rarity="Uncommon"},
-    ["Atlantic Spadefish"] = {price=600, rarity="Common"},
-    ["Atlantic Spanish Mackerel"] = {price=850, rarity="Common"},
-    ["Atlantic Tarpon"] = {price=6500, rarity="Very rare"},
-    ["Atlantic Thread Herring"] = {price=500, rarity="Common"},
-    ["Black Drum"] = {price=1800, rarity="Uncommon"},
-    ["Black Grouper"] = {price=8000, rarity="Very rare"},
-    ["Bluegill"] = {price=500, rarity="Common"},
-    ["Bluestriped Grunt"] = {price=650, rarity="Common"},
-    ["Candy Fish"] = {price=3500, rarity="Rare"},
-    ["Channel Catfish"] = {price=1400, rarity="Uncommon"},
-    ["Cobia"] = {price=4200, rarity="Rare"},
-    ["Common Snook"] = {price=1500, rarity="Uncommon"},
-    ["Great Barracuda"] = {price=5000, rarity="Very rare"},
-    ["Greater Amberjack"] = {price=4500, rarity="Rare"},
-    ["Green Moray Eel"] = {price=3000, rarity="Rare"},
-    ["Hogfish"] = {price=2200, rarity="Uncommon"},
-    ["Lake Chubsucker"] = {price=550, rarity="Common"},
-    ["Largemouth Bass"] = {price=1100, rarity="Uncommon"},
-    ["Leonida Gar"] = {price=2800, rarity="Rare"},
-    ["Littlehead Porgy"] = {price=700, rarity="Common"},
-    ["Mahi-Mahi"] = {price=6000, rarity="Very rare"},
-    ["Northern Red Snapper"] = {price=2000, rarity="Uncommon"},
-    ["Permit"] = {price=3500, rarity="Rare"},
-    ["Red Lionfish"] = {price=2400, rarity="Uncommon"},
-    ["Redbreast Sunfish"] = {price=550, rarity="Common"},
-    ["Redfin Pickerel"] = {price=900, rarity="Common"},
-    ["Rock Sea Bass"] = {price=950, rarity="Common"},
-    ["Salt Fish"] = {price=1800, rarity="Uncommon"},
-    ["Spotted Moray Eel"] = {price=2500, rarity="Rare"},
-    ["Stoplight Parrotfish"] = {price=3000, rarity="Rare"},
-    ["Striped Bass"] = {price=1900, rarity="Uncommon"},
-    ["Tiger Grouper"] = {price=9000, rarity="Very rare"},
-    ["Yellowfin Tuna"] = {price=12500, rarity="Legendary"},
-    ["Yellowtail Snapper"] = {price=1750, rarity="Uncommon"},
+    ["American Eel"] = {price=1250, cents_per_lb=149, rarity="Uncommon"},
+    ["Atlantic Spadefish"] = {price=600, cents_per_lb=103, rarity="Common"},
+    ["Atlantic Spanish Mackerel"] = {price=850, cents_per_lb=158, rarity="Common"},
+    ["Atlantic Tarpon"] = {price=6500, cents_per_lb=97, rarity="Very rare"},
+    ["Atlantic Thread Herring"] = {price=500, cents_per_lb=29, rarity="Common"},
+    ["Black Drum"] = {price=1800, cents_per_lb=138, rarity="Uncommon"},
+    ["Black Grouper"] = {price=8000, cents_per_lb=730, rarity="Very rare"},
+    ["Bluegill"] = {price=500, cents_per_lb=117, rarity="Common"},
+    ["Bluestriped Grunt"] = {price=650, cents_per_lb=193, rarity="Common"},
+    ["Candy Fish"] = {price=3500, cents_per_lb=193, rarity="Rare"},
+    ["Channel Catfish"] = {price=1400, cents_per_lb=59, rarity="Uncommon"},
+    ["Cobia"] = {price=4200, cents_per_lb=367, rarity="Rare"},
+    ["Common Snook"] = {price=1500, cents_per_lb=356, rarity="Uncommon"},
+    ["Great Barracuda"] = {price=5000, cents_per_lb=194, rarity="Very rare"},
+    ["Greater Amberjack"] = {price=4500, cents_per_lb=207, rarity="Rare"},
+    ["Green Moray Eel"] = {price=3000, cents_per_lb=88, rarity="Rare"},
+    ["Hogfish"] = {price=2200, cents_per_lb=572, rarity="Uncommon"},
+    ["Lake Chubsucker"] = {price=550, cents_per_lb=27, rarity="Common"},
+    ["Largemouth Bass"] = {price=1100, cents_per_lb=300, rarity="Uncommon"},
+    ["Leonida Gar"] = {price=2800, cents_per_lb=120, rarity="Rare"},
+    ["Littlehead Porgy"] = {price=700, cents_per_lb=202, rarity="Common"},
+    ["Mahi-Mahi"] = {price=6000, cents_per_lb=351, rarity="Very rare"},
+    ["Northern Red Snapper"] = {price=2000, cents_per_lb=542, rarity="Uncommon"},
+    ["Permit"] = {price=3500, cents_per_lb=241, rarity="Rare"},
+    ["Red Lionfish"] = {price=2400, cents_per_lb=493, rarity="Uncommon"},
+    ["Redbreast Sunfish"] = {price=550, cents_per_lb=117, rarity="Common"},
+    ["Redfin Pickerel"] = {price=900, cents_per_lb=224, rarity="Common"},
+    ["Rock Sea Bass"] = {price=950, cents_per_lb=150, rarity="Common"},
+    ["Salt Fish"] = {price=1800, cents_per_lb=163, rarity="Uncommon"},
+    ["Spotted Moray Eel"] = {price=2500, cents_per_lb=88, rarity="Rare"},
+    ["Stoplight Parrotfish"] = {price=3000, cents_per_lb=612, rarity="Rare"},
+    ["Striped Bass"] = {price=1900, cents_per_lb=356, rarity="Uncommon"},
+    ["Tiger Grouper"] = {price=9000, cents_per_lb=601, rarity="Very rare"},
+    ["Yellowfin Tuna"] = {price=12500, cents_per_lb=378, rarity="Legendary"},
+    ["Yellowtail Snapper"] = {price=1750, cents_per_lb=434, rarity="Uncommon"},
 }
-local unknown_economy = {price=500, rarity="Unclassified"}
+local unknown_economy = {price=500, cents_per_lb=100, rarity="Unclassified"}
 local function fish_info(m) return economy[species(m)] or unknown_economy end
 local function money(n)
     local text=tostring(math.floor(n))
@@ -251,7 +253,12 @@ local function format_weight(lb)
     local total_oz=math.floor(lb*16) -- the game truncates ounces (matched 3 of 3 in-game screenshots)
     return string.format("%dLB %dOZ",total_oz//16,total_oz%16)
 end
--- v0.32 weight pricing. Configurable. Integer maths on whole ounces, so the price always agrees with the weight on screen.
+local pricing = {mode=SETTINGS.initial_price_mode, key="fishing_price_mode_v1"}
+function pricing.rate_text(info)
+    return string.format("$%d.%02d",info.cents_per_lb//100,info.cents_per_lb%100)
+end
+
+-- Original weight pricing, using whole ounces as displayed.
 -- price = base * (1 + min(BONUS_CAP_PERCENT, whole_pounds_as_shown * BONUS_PERCENT_PER_LB) / 100), rounded to the nearest dollar.
 local WEIGHT_BONUS_PERCENT_PER_LB = 5
 local WEIGHT_BONUS_CAP_PERCENT = 100
@@ -261,8 +268,14 @@ local function bonus_percent(lb)
     if not oz then return nil end
     return math.min(WEIGHT_BONUS_CAP_PERCENT, oz*WEIGHT_BONUS_PERCENT_PER_LB/16)
 end
-local function price_for(base,lb)
+local function price_for(info,lb)
     local oz=weight_oz(lb)
+    if pricing.mode=="MARKET" then
+        -- Round each fish to whole dollars. A missing weight gets a one-pound quote, never a saved weight.
+        -- The wallet requires a positive payment, even for one small fish.
+        return math.max(1,math.floor((info.cents_per_lb*(oz or 16)+800)/1600))
+    end
+    local base=info.price
     if not oz then return base end -- unknown weight: original base price, never estimated
     local units=math.min(oz*WEIGHT_BONUS_PERCENT_PER_LB, WEIGHT_BONUS_CAP_PERCENT*16) -- percent x 16
     return math.floor((base*(1600+units)+800)/1600)
@@ -272,11 +285,11 @@ local function stock_value(t,w)
     w=w or weights
     local total=0
     for k,count in pairs(t) do
-        local base=fish_info(tonumber(k,16)).price
+        local info=fish_info(tonumber(k,16))
         local list=w[k] or {}
         local n=math.min(#list,count)
-        for i=1,n do total=total+price_for(base,list[i]) end
-        total=total+base*(count-n)
+        for i=1,n do total=total+price_for(info,list[i]) end
+        total=total+price_for(info,nil)*(count-n)
     end
     return total
 end
@@ -402,17 +415,17 @@ local function build_rows()
         -- Keep internal model IDs distinct without displaying them to the player.
         local id=named(m) and name or "unknown:"..k
         local info=fish_info(m)
-        if not by_name[id] then by_name[id]={name=name,display=named(m) and name or "Unknown fish",count=0,keys={},fish={},total=0,id=id,price=info.price,rarity=info.rarity} end
+        if not by_name[id] then by_name[id]={name=name,display=named(m) and name or "Unknown fish",count=0,keys={},fish={},total=0,id=id,price=price_for(info,nil),rate_text=pricing.rate_text(info),rarity=info.rarity} end
         local row=by_name[id]
         row.count=row.count+count; row.keys[#row.keys+1]=k
         local list=weights[k] or {}
         local n=math.min(#list,count)
         for i=1,n do
-            local e={key=k,idx=i,lb=list[i],price=price_for(info.price,list[i])}
+            local e={key=k,idx=i,lb=list[i],price=price_for(info,list[i])}
             row.fish[#row.fish+1]=e; row.total=row.total+e.price
         end
         for _=n+1,count do
-            row.fish[#row.fish+1]={key=k,lb=nil,price=info.price}; row.total=row.total+info.price
+            row.fish[#row.fish+1]={key=k,lb=nil,price=row.price}; row.total=row.total+row.price
         end
     end
     local rows={}
@@ -432,8 +445,7 @@ local function build_rows()
     table.sort(rows,function(a,b) if a.display==b.display then return a.id<b.id end return a.display<b.display end)
     return rows
 end
--- The rows (sorted, priced, per fish) only change when stock or weights change, so build them once and reuse them every frame.
--- Every change replaces the stock/weights tables or changes the fish count which is what the cache checks.
+-- Reuse priced rows until stock changes or a price switch invalidates them.
 local rows_cache, rows_stock, rows_weights, rows_fish, total_cache
 local function stock_rows()
     if rows_cache and rows_stock==stock and rows_weights==weights and rows_fish==fish then return rows_cache end
@@ -445,6 +457,33 @@ local function stock_total()
     if not total_cache then total_cache=stock_value(stock) end
     return total_cache
 end
+-- Store only the preference. Never rewrite inventory, saved weights or pending payments on a toggle.
+function pricing.load()
+    if type(vise.storage)=="table" and type(vise.storage.get)=="function" then
+        local ok,saved=pcall(vise.storage.get,pricing.key)
+        if ok and type(saved)=="table" and saved.version==1 and (saved.mode=="DEFAULT" or saved.mode=="MARKET") then
+            pricing.mode=saved.mode
+        end
+    end
+    log("PRICES | "..pricing.mode)
+end
+
+function pricing.toggle()
+    if not inventory_open or locked or not storage_ok or input_test.pending_txn
+        or (Selling and (Selling.busy() or (Selling.journal and Selling.journal()))) then return end
+    local mode=pricing.mode=="MARKET" and "DEFAULT" or "MARKET"
+    local ok,saved=pcall(vise.storage.set,pricing.key,{version=1,mode=mode})
+    if not ok or saved~=true then
+        notice("Could not save price mode. Prices unchanged.")
+        return
+    end
+    pricing.mode=mode
+    rows_cache=nil -- stock_rows rebuilds all entry amounts and invalidates the total on the next read
+    confirm_drop=nil
+    log("PRICES | "..mode)
+end
+
+pricing.load()
 load_stock()
 local out = type(buffer) == "table" and buffer.create(64) or nil
 local function call(name, sig, ...)
@@ -541,13 +580,13 @@ end
 local function wt_claim(m)
     active_weight=nil; active_weight_seq=nil
     local p=wt.pending; wt.pending=nil
-    if not p then wt_bump("none"); log("WEIGHT: none pending for this catch -> base price"); return end
+    if not p then wt_bump("none"); log("WEIGHT: none pending for this catch -> unweighed price"); return end
     local age=ticks-p.tick
-    if age>WT_MAX_AGE_TICKS then wt_bump("stale"); log(string.format("WEIGHT: pending seq %d too old (%d ticks) -> base price",p.seq,age)); return end
+    if age>WT_MAX_AGE_TICKS then wt_bump("stale"); log(string.format("WEIGHT: pending seq %d too old (%d ticks) -> unweighed price",p.seq,age)); return end
     -- The game's species_key argument (cell 2) is NOT a species identifier (the same value was seen for Spadefish, Red Snapper and
     -- Common Snook), so it is only logged. Association rests on order, age, uniqueness and the observed fish model.
     active_weight=p.lb; active_weight_seq=p.seq; wt_bump("claimed")
-    log(string.format("WEIGHT ASSOCIATED | %s | model=0x%08X | seq=%d | %.6f lb = %s | age_ticks=%d | value=%s",species(m),m,p.seq,p.lb,format_weight(p.lb),age,money(price_for(fish_info(m).price,p.lb))))
+    log(string.format("WEIGHT ASSOCIATED | %s | model=0x%08X | seq=%d | %.6f lb = %s | age_ticks=%d | value=%s",species(m),m,p.seq,p.lb,format_weight(p.lb),age,money(price_for(fish_info(m),p.lb))))
 end
 local function wt_summary(why)
     local s=wt.stats
@@ -590,10 +629,10 @@ local function keep()
     stock=next_stock; weights=next_weights
     decided=true; outcome="kept"
     fish=fish+1
-    local kept_price=price_for(fish_info(m).price,kept_weight)
+    local kept_price=price_for(fish_info(m),kept_weight)
     -- v0.34.8: no "kept" text notice any more; the FISH CAUGHT card (fish_ui_art.luau) disappears the moment the keep completes. The details stay in vise.log:
     log(string.format("KEPT | %s | %s | %d in stock | stock value %s",species(m),kept_weight and format_weight(kept_weight) or "N/A",fish,money(stock_value(stock))))
-    log(string.format("KEPT SPECIES: %s | model=0x%08X | value=%d | weight=%s",species(m),m,kept_price,kept_weight and string.format("%.6f lb (%s) seq=%s",kept_weight,format_weight(kept_weight),tostring(active_weight_seq)) or "N/A (base price)"))
+    log(string.format("KEPT SPECIES: %s | model=0x%08X | value=%d | weight=%s",species(m),m,kept_price,kept_weight and string.format("%.6f lb (%s) seq=%s",kept_weight,format_weight(kept_weight),tostring(active_weight_seq)) or "N/A (unweighed price)"))
     if input_test.keep_scene then input_test.keep_scene.start(h,observe) else log("Virtual keep only; scene unavailable") end
 end
 local function reset_catch()
@@ -820,6 +859,12 @@ local function draw_inventory_panel()
         end
         Draw.text(t,X+x*scale,Y+y*scale,{size=size,face=face,align=align or "left",capline=true,color=c or white,max_width=maxw and maxw*scale or nil})
     end
+    local function market_details(unweighed)
+        text("PRICE / LB",1041,561,23,muted)
+        text(selected.rate_text or "MIXED",1510,561,23,white,"right",230)
+        text("US MARKET",1041,589,23,muted)
+        text(unweighed and "1 LB PER N/A" or "BY WEIGHT",1510,589,23,green,"right",230)
+    end
     local function art(name,x,y,w,h)
         local a=atlas_regions[name]
         if menu_atlas and a and Draw.backend()=="game" then
@@ -890,6 +935,12 @@ local function draw_inventory_panel()
     text("STOCK:",42,207,30); text(string.format("%d / %d",fish,MAX_FISH),170,207,30,orange)
     rect(510,204,2,37,muted)
     text("TOTAL VALUE:",733,207,30,white,"right",205); text(total_text(),929,205,34,orange,"right",190)
+    if not sv and storage_ok and not locked then
+        local key=IG.action_name("prices",input_device)
+        rect(998,186,558,76,dark)
+        text(pricing.mode=="MARKET" and "US MARKET" or "DEFAULT",1028,210,25,cyan,nil,220)
+        text("["..key.."] SWITCH PRICES",1526,212,21,white,"right",265)
+    end
     if #rows==0 then
         text("NO FISH IN STOCK",489,445,32,muted,"center",860)
         text("CATCH FISH TO FILL YOUR INVENTORY",1277,430,25,muted,"center",500)
@@ -954,8 +1005,12 @@ local function draw_inventory_panel()
             line(1032,494,490,muted)
             text(sd.qty_label or "QUANTITY",1041,505,23,muted); text(sd.qty_text,1510,505,23,white,"right",160)
             text("WEIGHT",1041,533,23,muted); text(sd.weight_text,1510,533,23,sd.weight_known and white or muted,"right",300)
-            text("BASE PRICE",1041,561,23,muted); text(sd.base_text,1510,561,23,white,"right",230)
-            text("WEIGHT BONUS",1041,589,23,muted); text(sd.bonus_text,1510,589,23,sd.bonus_known and green or muted,"right",230)
+            if pricing.mode=="MARKET" then
+                market_details((sd.unweighed or 0) > 0)
+            else
+                text("BASE PRICE",1041,561,23,muted); text(sd.base_text,1510,561,23,white,"right",230)
+                text("WEIGHT BONUS",1041,589,23,muted); text(sd.bonus_text,1510,589,23,sd.bonus_known and green or muted,"right",230)
+            end
             line(1032,624,490,muted)
             text(sd.total_label or "TOTAL VALUE",1041,648,26,white,"left",220); text(sd.total_text,1510,636,38,orange,"right",250)
         else
@@ -997,8 +1052,12 @@ local function draw_inventory_panel()
         line(1032,494,490,muted)
         text("QUANTITY",1041,505,23,muted); text(selected.qty_text,1510,505,23,white,"right",120)
         text("WEIGHT",1041,533,23,muted); text(entry.weight_text,1510,533,23,entry.lb and white or muted,"right",300)
-        text("BASE PRICE",1041,561,23,muted); text(entry.base_text,1510,561,23,white,"right",230)
-        text("WEIGHT BONUS",1041,589,23,muted); text(entry.bonus_text,1510,589,23,entry.lb and green or muted,"right",230)
+        if pricing.mode=="MARKET" then
+            market_details(not entry.lb)
+        else
+            text("BASE PRICE",1041,561,23,muted); text(entry.base_text,1510,561,23,white,"right",230)
+            text("WEIGHT BONUS",1041,589,23,muted); text(entry.bonus_text,1510,589,23,entry.lb and green or muted,"right",230)
+        end
         line(1032,624,490,muted)
         text("TOTAL VALUE",1041,648,26,white,"left",220); text(entry.price_text,1510,636,38,orange,"right",250)
         end
@@ -1062,10 +1121,10 @@ local function draw_game_prompt(dt)
             -- v0.34.8: the FISH CAUGHT card, for exactly as long as KEEP / THROW BACK are available (not timed): gone the frame the keep completes, the fish is thrown back or the catch ends
             local show=active and confirmed and active_model and outcome==nil and not decided and keep_ready() and not inventory_open and not Selling.busy() and not Selling.card.active()
             if show then
-                local m=active_model; local nm=species(m); local ec=economy[nm] or unknown_economy
+                local m=active_model; local nm=species(m); local ec=fish_info(m)
                 local w=valid_lb(active_weight) and active_weight or nil
                 Selling.card.caught(dt,{name=nm,art=species_art_index(nm),badge=rarity_style(ec.rarity)[1],weight_text=w and format_weight(w) or "N/A",
-                    value_text=money(price_for(fish_info(m).price,w)),stock_text=string.format("%d in stock",fish)})
+                    value_text=money(price_for(ec,w)),stock_text=string.format("%d in stock",fish)})
             elseif Selling.card.caught_active() then
                 Selling.card.caught(dt,nil,outcome=="kept" and "kept" or outcome=="released" and "thrown back" or (not active or not confirmed) and "catch ended or interrupted" or "menu or another card open")
             end
@@ -1346,7 +1405,8 @@ vise.on_tick(function(_dt)
     -- The game binds keys and the mouse to the same actions the pad uses, and VODKA may mirror keys onto a virtual pad. The module therefore
     -- drops only a pad press that starts together with a key or mouse press (its echo); held keys decide nothing, and a genuine
     -- controller press is never refused. pad_now/pad_edge are already filtered that way.
-    local keyboard_hint=h_edge or release or f11 or up or dn or drop or back or press("LEFT") or press("RIGHT")
+    local switch_prices=inventory_open and press("P")
+    local keyboard_hint=switch_prices or h_edge or release or f11 or up or dn or drop or back or press("LEFT") or press("RIGHT")
     input_device=IG.update(dt,keyboard_hint,chord_edge,pad_changed)
     if IG.seen_input and IG.seen_input() then input_test.save_pref(input_device) end
     if ticks%8==0 then poll() end
@@ -1379,6 +1439,7 @@ vise.on_tick(function(_dt)
         toggle_inventory(f11 and "F11" or "controller shortcut")
     elseif inventory_open then
         if back or (pad_edge.B) then close_inventory(back and "BACKSPACE" or "controller B / Circle")
+        elseif switch_prices or pad_edge.X then pricing.toggle()
         elseif up or (pad_edge.DPAD_UP) then inventory_selection=math.max(1,inventory_selection-1); fish_cursor=1; confirm_drop=nil
         elseif dn or (pad_edge.DPAD_DOWN) then inventory_selection=math.min(math.max(1,#stock_rows()),inventory_selection+1); fish_cursor=1; confirm_drop=nil
         elseif press("LEFT") or (pad_edge.DPAD_LEFT) then
@@ -1463,7 +1524,7 @@ vise.on_tick(function(_dt)
     if flash>0 then flash=math.max(0,flash-((dt>0 and dt<0.25) and dt or 0.016)) end
     if not hud_ready and not keep_notified and not decided and keep_ready() and active_model then
         keep_notified=true
-        notice(species(active_model).." | HOLD "..IG.action_name("keep",input_device).." TO KEEP ("..money(fish_info(active_model).price)..") | THROW BACK",7)
+        notice(species(active_model).." | HOLD "..IG.action_name("keep",input_device).." TO KEEP ("..money(price_for(fish_info(active_model),active_weight))..") | THROW BACK",7)
     end
     draw_game_prompt(_dt)
 end)

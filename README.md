@@ -28,8 +28,12 @@ Do not disable antivirus protections or run the flagged installer.
 | `dev/tools/` | Asset generation source |
 | `docs/` | Changelog and fish pricing data |
 
-All included original code was copied without edits from the archived developer kit.
-The ten Luau files also match the bytes extracted from the original installer.
+The [original review snapshot](https://github.com/Likesmod/Fishing-Reimagined/tree/80d74686ef0f4d910d4dc0b820f1ada17e456de3) matched the ten Luau files in the original installer.
+The pricing changes in this branch are separate from that release.
+
+## Optional market pricing
+
+Open the fishing inventory with **F11** or **RB/R1 + D-pad Left**. Press **P**, **Xbox X** or **PlayStation Square** to switch between the original prices and US market prices. The game remembers your choice. See [pricing and controls](docs/PRICING.md) for all 35 rates and how sales work.
 
 See [SECURITY.md](SECURITY.md) for the previous static review and its limitations,
 [BUILD_REVIEW.md](BUILD_REVIEW.md) for build provenance and omitted dependencies,

@@ -5,6 +5,10 @@
 -- When you update the mod, keep your own copy of this file: new versions would put the defaults back.
 
 return {
+    -- Initial prices before the player makes a choice in the inventory. DEFAULT keeps the original economy.
+    -- MARKET uses US dockside rates per pound. In the inventory use P / Xbox X / PS Square to switch and save.
+    initial_price_mode = "DEFAULT",
+
     -- ---- Selling to Kenton ------------------------------------------------------------------------------------------------------------
     -- SELL FISH always shows as the game's own prompt when you walk up to Kenton with fish. (v0.34.4 / v0.34.5 had prompt_mode and hud_option_rows here:
     -- they are retired; if your copy of this file still has them they are ignored.)
